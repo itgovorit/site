@@ -687,3 +687,541 @@
   border-color: #ef4444;
   box-shadow: 0 0 10px rgb(239 68 68 / 0.6);
 }
+
+/* Fade stage (state task 1). Instead of scrolling sideways through a carousel,
+   every card is stacked in the same box and only the current one is visible, so
+   moving on is a cross-fade: the old card fades out while the new one fades
+   in over it. All slides share one grid cell, so the stage is as tall as the
+   tallest card and nothing below it moves when the text length changes. */
+.fade-stage {
+  display: grid;
+}
+.fade-slide {
+  grid-area: 1 / 1;
+  opacity: 0;
+  /* Hidden slides are kept out of the tab order and off the screen reader, and
+     cannot be clicked through the visible one. visibility flips back
+     immediately on the way in, but only after the fade on the way out — hence
+     the transition delay rather than a plain change. */
+  visibility: hidden;
+  --fade-ms: 450ms;
+  transition:
+    opacity var(--fade-ms) ease,
+    visibility 0s linear var(--fade-ms);
+}
+.fade-slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--fade-ms) ease,
+    visibility 0s;
+}
+/* The doodles around the character come in second: the card fades in with the
+   character alone, then its background is revealed behind it by a soft-edged
+   wipe. The wipe is a mask whose edge position (--reveal) is animated; the side
+   it starts from (--wipe-dir) is picked at random by the script each time the
+   card is shown. Registering --reveal is what lets the browser interpolate it. */
+@property --reveal {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+.state-bg {
+  --wipe-dir: to right;
+  --reveal: 0%;
+  opacity: 0;
+  /* The soft band is 30% wide, so the wipe runs to 130% to clear it fully. */
+  -webkit-mask-image: linear-gradient(var(--wipe-dir), #000 calc(var(--reveal) - 30%), transparent var(--reveal));
+  mask-image: linear-gradient(var(--wipe-dir), #000 calc(var(--reveal) - 30%), transparent var(--reveal));
+  /* Leaving: fade out with the card, then rewind the wipe once it is unseen,
+     so the next visit starts from an empty background. */
+  transition:
+    opacity 300ms ease,
+    --reveal 0s linear 300ms;
+}
+.fade-slide.is-active .state-bg {
+  --reveal: 130%;
+  opacity: 1;
+  transition:
+    opacity 1200ms ease 600ms,
+    --reveal 2800ms cubic-bezier(0.4, 0, 0.3, 1) 600ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fade-slide,
+  .fade-slide.is-active,
+  .state-bg,
+  .fade-slide.is-active .state-bg {
+    transition: none;
+  }
+}
+
+/* To be Racer (state, task 2): a top-down 3-lane road. It reuses the retro
+   game markup of checkpoint 1 task 2, but .race-theme re-skins it: dark
+   asphalt with white markings and muted sage / slate accents, so the two
+   games do not look alike. Only colours change here;
+   the layout comes from the shared .retro-* rules. */
+.race-theme {
+  --race-ink: #2b3136;
+  --race-road: #33383d;
+  --race-accent: #7f9c95; /* sage */
+  --race-strong: #5c6b82; /* slate blue */
+  --race-soft: #d3ddd9; /* pale sage, for shadows */
+  --race-good: #6f9e82;
+  --race-bad: #b97a7a;
+}
+.race-theme .retro-game {
+  --retro-ink: var(--race-ink);
+  --retro-magenta: var(--race-strong);
+  background-color: var(--race-road);
+  background-image: none;
+  box-shadow:
+    inset 0 0 0 2px #1f2327,
+    0 8px 24px rgb(15 23 42 / 0.18);
+}
+/* No scanlines on this road. */
+.race-theme .retro-game::after {
+  content: none;
+}
+.race-theme .retro-overlay {
+  background: rgb(255 255 255 / 0.88);
+}
+.race-theme .retro-title {
+  text-shadow: 2px 2px 0 var(--race-soft);
+}
+.race-theme .retro-line {
+  color: var(--race-ink);
+  background: #fff;
+  border-color: var(--race-accent);
+  box-shadow: 0 2px 0 var(--race-soft);
+}
+.race-theme .retro-key {
+  border-color: var(--race-accent);
+  background: #fff;
+  color: var(--race-strong);
+  text-shadow: none;
+  box-shadow: 0 4px 0 var(--race-soft);
+}
+.race-theme .retro-key:hover {
+  background: #f3f6f5;
+}
+.race-theme .retro-key:active {
+  border-color: var(--race-strong);
+  color: var(--race-strong);
+  text-shadow: none;
+  box-shadow: 0 1px 0 var(--race-soft);
+}
+.race-theme .retro-key:focus-visible {
+  outline-color: var(--race-strong);
+}
+
+/* Lane dashes and kerbs scroll by --scroll, set from JS as the car travels. */
+.race-lanes {
+  --dash: rgb(255 255 255 / 0.85);
+  --scroll: 0px;
+  background-image:
+    linear-gradient(#fff 0 50%, #8a9399 50%),
+    linear-gradient(#fff 0 50%, #8a9399 50%),
+    linear-gradient(var(--dash) 0 50%, transparent 50%),
+    linear-gradient(var(--dash) 0 50%, transparent 50%);
+  background-size:
+    6px 40px,
+    6px 40px,
+    3px 56px,
+    3px 56px;
+  background-repeat: repeat-y;
+  background-position:
+    0 var(--scroll),
+    100% var(--scroll),
+    33.333% var(--scroll),
+    66.667% var(--scroll);
+}
+/* Words that are not a choice, painted on the asphalt like road markings.
+   The band covers the lane dashes under the word and is edged by full-width
+   white lines above and below. */
+.race-mark {
+  translate: 0 -50%;
+  padding: 0.6rem 0;
+  border-block: 3px solid rgb(255 255 255 / 0.85);
+  inset-inline: 6px; /* stop at the kerbs */
+  background: var(--race-road);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-align: center;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.85);
+}
+.race-mark.is-long {
+  font-size: 1.15rem;
+  letter-spacing: 0.1em;
+}
+/* A wall, styled as a road barrier: its bottom edge is the line the car hits. */
+.race-wall {
+  --wall: var(--race-accent);
+  --wall-bg: #eef3f1;
+  height: 36px;
+  translate: 0 -100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--wall);
+  border-radius: 3px;
+  color: var(--race-ink);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 22px, rgb(0 0 0 / 0.06) 22px 24px),
+    var(--wall-bg);
+  box-shadow: 0 3px 0 var(--wall);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition:
+    opacity 250ms ease,
+    scale 250ms ease;
+}
+.race-wall.is-right {
+  --wall: var(--race-good);
+  --wall-bg: #e2eee6;
+}
+.race-wall.is-wrong {
+  --wall: var(--race-bad);
+  --wall-bg: #f3e3e3;
+}
+/* Driven through: the wall bursts and fades. */
+.race-wall.is-broken {
+  --wall: var(--race-good);
+  --wall-bg: #e2eee6;
+  opacity: 0;
+  scale: 1.3 0.4;
+}
+/* End of a sentence: a yellow line across the whole road. */
+.race-stop {
+  height: 5px;
+  inset-inline: 6px;
+  translate: 0 -50%;
+  background: #e8c547;
+}
+.race-finish {
+  height: 24px;
+  translate: 0 -100%;
+  background: repeating-conic-gradient(#1f2327 0 25%, #fff 0 50%) 0 0 / 24px 24px;
+}
+.race-car {
+  z-index: 1;
+  transition: left 140ms ease-out;
+  filter: drop-shadow(0 4px 4px rgb(0 0 0 / 0.45));
+}
+.race-car.is-crashed {
+  animation: race-crash 500ms ease-out forwards;
+}
+@keyframes race-crash {
+  0% {
+    transform: translateX(0) rotate(0);
+  }
+  25% {
+    transform: translateX(-6px) rotate(-12deg);
+  }
+  50% {
+    transform: translateX(6px) rotate(10deg);
+  }
+  100% {
+    transform: translateY(6px) rotate(-18deg);
+    filter: drop-shadow(0 0 10px var(--race-bad));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .race-car,
+  .race-wall {
+    transition: none;
+  }
+  .race-car.is-crashed {
+    animation: none;
+  }
+}
+
+/* Word cubes (state, task 3): plain CSS 3D. JS sets the cube's rotation as a
+   matrix3d(); .is-snapping animates the settle onto the nearest face.
+   The perspective sits on the row rather than on each cube, so all blocks are
+   seen by one camera: the left one shows a little more of its right side, the
+   right one a little less, as real objects side by side would. */
+.cube-row {
+  perspective: 1400px;
+  /* The camera sits a little above the blocks, looking down on them as on a
+     desk, so their tops show too. */
+  perspective-origin: 50% -25%;
+}
+.cube-figure,
+.cube-stage {
+  transform-style: preserve-3d;
+}
+.cube-stage {
+  --cube: 7rem;
+  position: relative;
+  width: var(--cube);
+  height: var(--cube);
+}
+/* The drum (four faces) and the prism (three) are wide blocks, as tall as a
+   cube, that only roll up and down, so long words fit on one line. --w is
+   their width; the caps use it to find the ends. */
+.cube-stage.is-drum {
+  --w: 10rem;
+  width: var(--w);
+}
+.cube-stage.is-prism {
+  --w: 9.5rem;
+  width: var(--w);
+  /* Lying on a face, the prism's bottom is side ÷ (2·√3) below its axis, not
+     half a side like a cube's; drop it by the difference so all the blocks
+     stand on one floor. */
+  transform: translateY(calc(var(--cube) * 0.2113));
+}
+/* The drum's blank ends: square (depth × height), centred on the block and
+   turned to face left and right. */
+.is-drum .cube-cap {
+  left: calc(50% - var(--cube) / 2);
+  width: var(--cube);
+}
+/* The prism's ends: triangles. The box is the triangle's full depth
+   (2 × side ÷ √3) and the corners are cut away. */
+.is-prism .cube-cap {
+  left: calc(50% - var(--cube) * 0.5774);
+  width: calc(var(--cube) * 1.1547);
+}
+.is-prism .cube-cap.is-right {
+  clip-path: polygon(25% 0, 25% 100%, 100% 50%);
+}
+.is-prism .cube-cap.is-left {
+  clip-path: polygon(75% 0, 75% 100%, 0 50%);
+}
+@media (min-width: 768px) {
+  .cube-stage {
+    --cube: 9.5rem;
+  }
+  .cube-stage.is-drum {
+    --w: 14rem;
+  }
+  .cube-stage.is-prism {
+    --w: 13rem;
+  }
+}
+.cube {
+  /* Gem colour as bare RGB channels, so it can be used at any transparency. */
+  --gem: 30 214 160;
+  /* White words on the first two blocks, with a dark halo to keep them
+     readable on the glass. */
+  --ink: #fff;
+  --word-shadow: 0 1px 3px rgb(0 0 0 / 0.35), 0 0 8px rgb(var(--gem) / 0.9);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+.cube:active {
+  cursor: grabbing;
+}
+/* Dealt blocks: part of the question, not turned by the user. */
+.cube.is-locked,
+.cube.is-locked:active {
+  cursor: default;
+}
+.cube-time {
+  --gem: 176 110 245;
+}
+.cube-be {
+  --gem: 92 128 255;
+}
+/* Clear, white glass, so the picture inside reads clearly. White would
+   vanish into the page, so its edges take a cool grey. */
+.cube-state {
+  --gem: 148 163 184;
+  --ink: #1e293b;
+  --word-shadow: 0 1px 0 rgb(255 255 255 / 0.9);
+}
+.cube-state .cube-face {
+  /* Thin enough that the picture inside shows through the front face. */
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.2), rgb(241 245 249 / 0.4));
+  box-shadow:
+    inset 0 0 18px rgb(var(--gem) / 0.55),
+    0 0 12px rgb(var(--gem) / 0.25);
+}
+/* The word sits low on the face, leaving the picture inside in view. */
+.cube-state .cube-face:not(.cube-cap) {
+  align-items: flex-end;
+  padding-bottom: 0.6rem;
+}
+.cube.is-snapping {
+  transition: transform 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.cube-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  /* Translucent, gem-like glass: tinted see-through faces with colour pooling
+     at the edges. No painted-on highlights: they would stay put while the
+     cube turns. The real lighting comes from --shade (set from JS).
+     The faces stay visible from behind, so the far sides show through the
+     near ones; only the words are hidden there (see .cube-word). */
+  border-radius: 3px;
+  background: linear-gradient(160deg, rgb(var(--gem) / 0.35), rgb(var(--gem) / 0.65));
+  box-shadow:
+    inset 0 0 22px rgb(var(--gem) / 0.65),
+    0 0 14px rgb(var(--gem) / 0.25);
+  color: var(--ink);
+  /* ~2rem on desktop; a step smaller on phones, where the blocks are smaller.
+     The drum's is a touch smaller still, so "overwhelmed" fits on one line. */
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  transform-style: preserve-3d;
+}
+.is-drum .cube-face,
+.is-prism .cube-face {
+  font-size: 1.3rem;
+}
+@media (min-width: 768px) {
+  .cube-face {
+    font-size: 2rem;
+  }
+  .is-drum .cube-face,
+  .is-prism .cube-face {
+    font-size: 1.8rem;
+  }
+}
+/* Words only read from the front of their face: from behind (through the
+   glass) they would be mirrored clutter. */
+.cube-word {
+  text-shadow: var(--word-shadow);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+/* A word suspended in the middle of the glass, always facing the viewer (JS
+   counter-rotates it). Translucent itself, in the block's own colour. */
+.cube-core {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* A deep shade of the block's colour, still see-through, so it stands out
+     from the light glass and sits behind the white front word. */
+  color: rgb(var(--core, 12 20 90) / 0.5);
+  font-size: calc(var(--cube) * 0.42);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 6px rgb(255 255 255 / 0.35);
+  pointer-events: none;
+}
+/* The state picture inside the white block, above the word. */
+.cube-core.is-picture {
+  inset: 4% 18% 30%;
+}
+.cube.is-snapping .cube-core {
+  transition: transform 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* Faces turned from the light are darkened by --shade (set from JS), so the
+   gem reads as a solid. An overlay rather than a filter keeps the text sharp. */
+.cube-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #000;
+  opacity: var(--shade, 0);
+  pointer-events: none;
+}
+.cube.is-snapping .cube-face::after {
+  transition: opacity 350ms ease;
+}
+
+/* Keyboard focus: a yellow neon ring a little outside the face, the same for every block. A
+   pseudo-element rather than an outline, so it can glow. */
+.cube:focus-visible .cube-face.is-front::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border: 3px solid #ffe94d;
+  border-radius: 6px;
+  box-shadow:
+    0 0 8px #ffe94d,
+    0 0 18px rgb(255 214 0 / 0.75),
+    inset 0 0 8px rgb(255 233 77 / 0.6);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cube.is-snapping,
+  .cube.is-snapping .cube-core,
+  .cube.is-snapping .cube-face::after {
+    transition: none;
+  }
+}
+
+/* The answer under the cubes: green when the sentence is right; red when
+   not, with the wrong words underlined. */
+.answer-box {
+  border: 2px solid transparent;
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+.answer-box.is-right {
+  border-color: rgb(30 214 160);
+  background: #e9fbf4;
+}
+.answer-box.is-wrong {
+  border-color: #f2a3a3;
+}
+.answer-box.is-wrong .answer-word.is-wrong {
+  color: #c53030;
+  text-decoration: underline wavy #e57373;
+  text-underline-offset: 4px;
+}
+
+/* Progress over a run (state, task 3): little glass beads in the blocks'
+   style. Clear glass to come; the current one ringed in the to-be blue;
+   done ones filled with the subject cube's mint. */
+.progress-dot {
+  --gem: 148 163 184;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, rgb(255 255 255 / 0.5), rgb(var(--gem) / 0.35));
+  box-shadow:
+    inset 0 0 4px rgb(var(--gem) / 0.8),
+    0 0 6px rgb(var(--gem) / 0.25);
+  transition:
+    background 300ms ease,
+    box-shadow 300ms ease,
+    scale 300ms ease;
+}
+.progress-dot.is-current {
+  --gem: 92 128 255;
+  scale: 1.25;
+  box-shadow:
+    inset 0 0 4px rgb(var(--gem) / 0.9),
+    0 0 0 2px rgb(var(--gem) / 0.35),
+    0 0 10px rgb(var(--gem) / 0.6);
+}
+.progress-dot.is-done {
+  --gem: 30 214 160;
+  background: radial-gradient(circle at 50% 40%, rgb(var(--gem) / 0.55), rgb(var(--gem) / 0.9));
+  box-shadow:
+    inset 0 0 4px rgb(255 255 255 / 0.5),
+    0 0 10px rgb(var(--gem) / 0.55);
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-dot {
+    transition: none;
+  }
+}

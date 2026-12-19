@@ -87,7 +87,7 @@ function Card({ title, description, image, imageAvif, link }) {
   // Render a linked card as an anchor so clicking it navigates to the page.
   if (link) {
     return `
-      <a href="${link}" class="card bg-base-100 shadow-md transition hover:shadow-lg">
+      <a href="${link}" class="lesson-card card bg-base-100 shadow-md transition hover:shadow-lg">
         ${inner}
       </a>
     `;
@@ -100,12 +100,28 @@ function Card({ title, description, image, imageAvif, link }) {
   `;
 }
 
+// Lessons come in groups ("sprint" in cards.json), in order, with a line
+// between them. The groups are not labelled on the page.
+function groups() {
+  const bySprint = new Map();
+  for (const card of cards) {
+    const key = card.sprint ?? 1;
+    if (!bySprint.has(key)) bySprint.set(key, []);
+    bySprint.get(key).push(card);
+  }
+  return [...bySprint.entries()].sort(([a], [b]) => a - b).map(([, list]) => list);
+}
+
 function CardGrid() {
+  const boxes = groups().map(
+    (list) => `
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        ${list.map((card) => (isActive(card) ? Card(card) : SkeletonCard())).join("")}
+      </div>`,
+  );
   return `
     <section class="mx-auto max-w-6xl px-4 py-12">
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        ${cards.map((card) => (isActive(card) ? Card(card) : SkeletonCard())).join("")}
-      </div>
+      ${boxes.join(`<hr class="my-10 border-base-300" />`)}
     </section>
   `;
 }
@@ -121,3 +137,47 @@ function App() {
 }
 
 document.querySelector("#app").innerHTML = App();
+
+// Land on the newest lesson: the last card that links to a page. Skipped when
+// the address points somewhere on the page already.
+//
+// The browser's own scroll memory is switched off: on a reload, or on the way
+// back from a lesson, it would put the page back where it was and undo this.
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+
+// The page glides down after a short pause, so it is clear where the lessons
+// start; it jumps instead for anyone who asked for reduced motion. If the user
+// starts scrolling first, the page leaves them be.
+const SCROLL_DELAY_MS = 400;
+const USER_SCROLL = ["wheel", "touchstart", "keydown", "mousedown"];
+
+function showNewestLesson() {
+  if (location.hash) return;
+  const cardsOnPage = document.querySelectorAll(".lesson-card");
+  const newest = cardsOnPage[cardsOnPage.length - 1];
+  if (!newest) return;
+  const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const go = () => {
+    cancel();
+    newest.scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "auto" });
+  };
+  const timer = setTimeout(go, smooth ? SCROLL_DELAY_MS : 0);
+  // Only the wait can be cut short; once the glide starts, the user's own
+  // scrolling simply takes over.
+  function cancel() {
+    clearTimeout(timer);
+    USER_SCROLL.forEach((type) => removeEventListener(type, cancel));
+  }
+  USER_SCROLL.forEach((type) => addEventListener(type, cancel, { passive: true }));
+}
+
+showNewestLesson();
+// Back from the back/forward cache, the script does not run again. The page
+// comes back where it was left, so it only moves if the newest lesson is out
+// of sight.
+window.addEventListener("pageshow", (event) => {
+  if (!event.persisted) return;
+  const cardsOnPage = document.querySelectorAll(".lesson-card");
+  const box = cardsOnPage[cardsOnPage.length - 1]?.getBoundingClientRect();
+  if (box && (box.top < 0 || box.bottom > innerHeight)) showNewestLesson();
+});

@@ -1,0 +1,83 @@
+[
+  {
+    "word": "Stuck",
+    "image": "stuck.png",
+    "background": "stuck-bg.png",
+    "sound": "stuck.mp3",
+    "transcription": "/stʌk/",
+    "translation": "застрявший",
+    "explanation": "Классика стендапа: <strong>I'm stuck on this bug</strong> [я застрял на этом баге]. Говорим <strong>stuck on</strong> + задача / проблема, или <strong>stuck with</strong> + инструмент, с которым не справляешься."
+  },
+  {
+    "word": "Blocked",
+    "image": "blocked.png",
+    "background": "blocked-bg.png",
+    "sound": "blocked.mp3",
+    "transcription": "/blɑːkt/",
+    "translation": "заблокирован",
+    "explanation": "Разница со <strong>stuck</strong> тонкая, но важная: <strong>stuck</strong> — проблема во мне, <strong>blocked</strong> — я жду кого-то снаружи. <strong>I'm blocked by the backend team</strong> [я заблокирован бэкендерами]."
+  },
+  {
+    "word": "Confused",
+    "image": "confused.png",
+    "background": "confused-bg.png",
+    "sound": "confused.mp3",
+    "transcription": "/kənˈfjuːzd/",
+    "translation": "в замешательстве, не понимаю",
+    "explanation": "Это слово не имеет точного эквивалента в русском. Ты получил противоречащие вводные, и твой мозг не может их скомпьютить."
+  },
+  {
+    "word": "Lost",
+    "image": "lost.png",
+    "background": "lost-bg.png",
+    "sound": "lost.mp3",
+    "transcription": "/lɔːst/",
+    "translation": "потерянный",
+    "explanation": "Здесь, конечно, в переносном смысле. Если тебе совсем всё непонятно, то ты lost. Фраза на созвоне: <strong>Sorry, I'm lost — can you go back one slide?</strong>"
+  },
+  {
+    "word": "Distracted",
+    "image": "distracted.png",
+    "background": "distracted-bg.png",
+    "sound": "distracted.mp3",
+    "transcription": "/dɪˈstræktɪd/",
+    "translation": "отвлечённый",
+    "explanation": "Когда твоё внимание перехватили. <strong>Sorry, I was distracted by our office manager. Can you repeat that?</strong>"
+  },
+  {
+    "word": "Swamped",
+    "image": "swamped.png",
+    "background": "swamped-bg.png",
+    "sound": "swamped.mp3",
+    "transcription": "/swɑːmpt/",
+    "translation": "завален работой",
+    "explanation": "<strong>Swamp</strong> — это болото, так что буквально «меня затопило». Про объём задач: <strong>I'm swamped this week</strong>. Чуть мягче и так же часто — <strong>busy</strong>."
+  },
+  {
+    "word": "Overwhelmed",
+    "image": "overwhelmed.png",
+    "background": "overwhelmed-bg.png",
+    "sound": "overwhelmed.mp3",
+    "transcription": "/ˌoʊvərˈwelmd/",
+    "translation": "перегружен",
+    "explanation": "<strong>Swamped</strong> — про количество работы, <strong>overwhelmed</strong> — про то, как ты это ощущаешь: уже не тянешь. Длинное слово, но ударение простое — на <strong>whelmed</strong>."
+  },
+  {
+    "word": "Exhausted",
+    "image": "exhausted.png",
+    "background": "exhausted-bg.png",
+    "sound": "exhausted.mp3",
+    "transcription": "/ɪɡˈzɔːstɪd/",
+    "translation": "вымотан, выжат",
+    "explanation": "Сильнее, чем <strong>tired</strong> [усталый]. Внимание на произношение: <strong>-xh-</strong> читается как <code>/ɡz/</code>, никакого «эксхаустед»."
+  },
+  {
+    "word": "Sick",
+    "image": "sick.png",
+    "background": "sick-bg.png",
+    "sound": "sick.mp3",
+    "transcription": "/sɪk/",
+    "translation": "больной",
+    "explanation": "Рабочая формула на один день: <strong>I'm sick, taking a sick day</strong>. В британском варианте <strong>I'm ill</strong>, а <strong>sick</strong> там ближе к «тошнит»."
+  }
+]

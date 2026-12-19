@@ -5,15 +5,17 @@
     "imageAvif": "thumbnail1m.avif",
     "image": "thumbnail1m.jpg",
     "link": "/abc/",
-    "isActive": true
+    "isActive": true,
+    "sprint": 1
   },
   {
     "title": "Точка, точка, запятая",
     "description": "(^._.^)",
-     "imageAvif": "thumbnail2m.avif",
+    "imageAvif": "thumbnail2m.avif",
     "image": "thumbnail2m.jpg",
     "link": "/symbols/",
-    "isActive": true
+    "isActive": true,
+    "sprint": 1
   },
   {
     "title": "Ван Ту Фри",
@@ -21,7 +23,8 @@
     "imageAvif": "thumbnail3m.avif",
     "image": "thumbnail3m.jpg",
     "link": "/numbers-sounds/",
-    "isActive": true
+    "isActive": true,
+    "sprint": 1
   },
   {
     "title": "Конструкция Инструкции",
@@ -29,22 +32,34 @@
     "imageAvif": "thumbnail4m.avif",
     "image": "thumbnail4m.jpg",
     "link": "/instructions/",
-    "isActive": true
+    "isActive": true,
+    "sprint": 1
   },
-    {
+  {
     "title": "Быстрее, выше, сТильнее",
     "description": "Как о(б)суждать дизайн",
     "imageAvif": "thumbnail5m.avif",
     "image": "thumbnail5m.jpg",
     "link": "/adjectives/",
-    "isActive": true
+    "isActive": true,
+    "sprint": 1
   },
-   {
+  {
     "title": "Checkpoint A",
     "description": "Время чекнуть",
     "imageAvif": "thumbnail6m.avif",
     "image": "thumbnail6m.jpg",
     "link": "/checkpoint-1/",
-    "isActive": true
+    "isActive": true,
+    "sprint": 1
+  },
+  {
+    "title": "Описание SOSтояния",
+    "description": "Как сказать, что ты за(-парил-)ся",
+    "imageAvif": "thumbnail7m.avif",
+    "image": "thumbnail7m.jpg",
+    "link": "/state/",
+    "isActive": true,
+    "sprint": 2
   }
 ]
