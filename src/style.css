@@ -782,8 +782,9 @@
 .race-theme .retro-game::after {
   content: none;
 }
+/* Solid, so the text on it reads cleanly over the road. */
 .race-theme .retro-overlay {
-  background: rgb(255 255 255 / 0.88);
+  background: #fff;
 }
 .race-theme .retro-title {
   text-shadow: 2px 2px 0 var(--race-soft);

@@ -8,7 +8,7 @@
     {
       "id": "she-is-stuck",
       "parts": [["They"], ["are", "am", "is"], ["stuck"]],
-      "translation": "Они 'застрявшие'"
+      "translation": "Они «застрявшие»."
     },
     {
       "id": "we-are-blocked",
@@ -18,22 +18,26 @@
     {
       "id": "john-and-i-are-swamped",
       "parts": [["Today John and I"], ["are", "am", "is"], ["swamped"]],
-      "translation": "Сегодня мы с Джоном завалены работой."
+      "translation": "Сегодня мы с Джоном завалены работой.",
+      "comment": "Вас с Джоном двое, поэтому ARE"
     },
     {
       "id": "nobody-was-blocked",
-      "parts": [["Yesterday nobody"], ["was", "were"], ["blocked"]],
-      "translation": "Вчера никто не был заблокирован."
+      "parts": [["Yesterday nobody"], ["was", "were", "are"], ["blocked"]],
+      "translation": "Вчера никто не был заблокирован.",
+      "comment": "NOBODY, EVERYBODY и т. д. — это всегда единственное число"
     },
     {
       "id": "everyone-was-exhausted",
       "parts": [["everyone"], ["was", "were", "are"], ["exhausted yesterday"]],
-      "translation": "Вчера вечером все/каждый был(и) вымотан(ы)."
+      "translation": "Вчера вечером все/каждый был(и) вымотан(ы).",
+      "comment": "EVERYONE, SOMEONE и т. д. — это всегда единственное число"
     },
     {
       "id": "i-will-be-swamped",
-      "parts": [["Tomorrow I"], ["will be", "am", "was"], ["swamped"]],
-      "translation": "Завтра я буду завален работой."
+      "parts": [["Tomorrow I"], ["will be", "were", "was"], ["swamped"]],
+      "translation": "Завтра я буду завален работой.",
+      "comment": "TOMORROW — значит будущее, значит WILL BE"
     },
     {
       "id": "you-were-overwhelmed",
@@ -48,12 +52,14 @@
     {
       "id": "each-colleague-is-swamped",
       "parts": [["Each of my colleagues"], ["is", "are", "am"], ["swamped"]],
-      "translation": "Каждый из моих коллег завален работой."
+      "translation": "Каждый из моих коллег завален работой.",
+      "comment": "EACH of — КАЖДЫЙ из — это единственное число, как и в русском"
     },
     {
       "id": "anna-and-i-will-be-overwhelmed",
       "parts": [["Next week Anna and I"], ["will be", "is", "was"], ["overwhelmed"]],
-      "translation": "На следующей неделе мы с Анной будем перегружены."
+      "translation": "На следующей неделе мы с Анной будем перегружены.",
+      "comment": "NEXT WEEK — значит будущее. IS возможен в некоторых случаях, но вас с Анной двое, поэтому IS не подходит"
     }
   ]
 }

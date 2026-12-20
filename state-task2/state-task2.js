@@ -2,6 +2,7 @@ import "../src/style.css";
 import { Header } from "../src/components/header.js";
 import data from "../src/data/state/task2.json";
 import carUrl from "../src/img/state/task-2/car.png";
+import carFrontUrl from "../src/img/state/task-2/car-front.png";
 
 // --- Tuning -----------------------------------------------------------------
 
@@ -18,9 +19,11 @@ const SENTENCE_GAP = 320;
 // How far the car rolls past the finish line before the win screen.
 const FINISH_ROLL = 140;
 
-const CAR_W = 40; // px; the image is 108×200, so the height follows the ratio
+const CAR_W = 32; // px; the image is 108×200, so the height follows the ratio
 const CAR_H = Math.round((CAR_W * 200) / 108);
-const CAR_BOTTOM = 18; // gap between the car and the bottom of the box
+// Gap between the car and the bottom of the box. Generous, so on a phone the
+// car stays clear of the bottom edge of the screen.
+const CAR_BOTTOM = 48;
 const LANES = 3;
 const LANE_W = 100 / LANES; // %
 
@@ -135,6 +138,19 @@ const sfx = {
 // Sentences already driven through correctly. They are not asked again until
 // the whole set is finished (kept for this visit only).
 const completed = new Set();
+// Sentences the car has started, right or wrong.
+const tried = new Set();
+
+// The first INTRO sentences in task2.json are the simplest and always open a
+// run, in file order. Once tried, they join the rest: anything left after a
+// crash, the crashed sentence included, comes in random order.
+const INTRO = 3;
+
+function runOrder() {
+  const left = SENTENCES.filter((s) => !completed.has(s.id));
+  const intro = SENTENCES.slice(0, INTRO).filter((s) => !completed.has(s.id) && !tried.has(s.id));
+  return [...intro, ...shuffle(left.filter((s) => !intro.includes(s)))];
+}
 
 let course = [];
 let finishD = 0;
@@ -209,6 +225,7 @@ function App() {
             <img id="car" src="${carUrl}" alt="" width="${CAR_W}" height="${CAR_H}"
               class="race-car absolute" style="bottom:${CAR_BOTTOM}px;width:${CAR_W}px;height:${CAR_H}px" />
             <div id="overlay" class="retro-overlay absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center" aria-live="polite">
+              <img src="${carFrontUrl}" alt="" width="672" height="378" class="w-56 max-w-full" />
               <p class="retro-title text-2xl">TO BE RACER</p>
               <p class="text-sm opacity-80">← → или кнопки внизу</p>
               <button type="button" id="start" class="btn btn-secondary btn-lg font-mono">START</button>
@@ -311,7 +328,10 @@ function reach(row, index) {
     sfx.smash();
   }
   // First word of a sentence: start a fresh line.
-  if (row.first) line = [];
+  if (row.first) {
+    line = [];
+    tried.add(row.sentence.id);
+  }
   line.push(row.correct);
   if (row.last) {
     completed.add(row.sentence.id);
@@ -350,9 +370,10 @@ function start() {
   // Everything done: a new run starts the whole set again.
   if (completed.size === SENTENCES.length) {
     completed.clear();
+    tried.clear();
     crashes = 0;
   }
-  buildCourse(shuffle(SENTENCES.filter((s) => !completed.has(s.id))));
+  buildCourse(runOrder());
   drawCourse();
   travelled = 0;
   speed = SPEED;
@@ -389,7 +410,13 @@ function crash(sentence) {
         <p class="font-mono text-xl uppercase">${escapeHtml(correctSentence(sentence))}</p>
         <p class="text-sm opacity-80">${escapeHtml(sentence.translation)}</p>
       </div>
-      <p class="font-mono text-lg">SCORE: ${completed.size} / ${SENTENCES.length}</p>
+      ${
+        // A note on why this form is right, when the sentence has one;
+        // otherwise the score.
+        sentence.comment
+          ? `<p class="font-bold"><span aria-hidden="true">☝️ </span>${escapeHtml(sentence.comment)}</p>`
+          : `<p class="font-mono text-lg">SCORE: ${completed.size} / ${SENTENCES.length}</p>`
+      }
       <button type="button" id="start" class="btn btn-secondary btn-lg font-mono">CONTINUE</button>
     `);
   }, 700);
