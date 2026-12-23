@@ -1,0 +1,22 @@
+[
+  { "id": "abc-task1", "topic": "/abc/", "kind": "cards", "title": "Алфавит в аббревиатурах 🔤" },
+  { "id": "abc-task2", "topic": "/abc/", "kind": "quiz", "title": "Слушай и выбирай 🎧" },
+  { "id": "symbols-task1", "topic": "/symbols/", "kind": "quiz", "title": "Найди пару 🎰" },
+  { "id": "symbols-task-lama", "topic": "/symbols/", "kind": "quiz", "title": "Где $? 🦙" },
+  { "id": "symbols-task3", "topic": "/symbols/", "kind": "quiz", "title": "Собери инструкцию 🧩" },
+  { "id": "numbers-sounds-task1", "topic": "/numbers-sounds/", "kind": "quiz", "title": "/v/ vs /w/ 🎧" },
+  { "id": "numbers-sounds-task2", "topic": "/numbers-sounds/", "kind": "quiz", "title": "/v/ vs /f/ 🎧" },
+  { "id": "numbers-sounds-task3", "topic": "/numbers-sounds/", "kind": "quiz", "title": "θ / f / t 🎧" },
+  { "id": "instructions-task1", "topic": "/instructions/", "kind": "cards", "title": "Экшены 🎬" },
+  { "id": "instructions-task2", "topic": "/instructions/", "kind": "quiz", "title": "Open the safe 🔐" },
+  { "id": "instructions-task3", "topic": "/instructions/", "kind": "quiz", "title": "Собери инструкции 🙏" },
+  { "id": "adjectives-task1", "topic": "/adjectives/", "kind": "quiz", "title": "Какая разница? 🟩" },
+  { "id": "adjectives-task2", "topic": "/adjectives/", "kind": "quiz", "title": "Критикуем дизайн 🛠️" },
+  { "id": "adjectives-task3", "topic": "/adjectives/", "kind": "quiz", "title": "Как есть vs как надо 🔍" },
+  { "id": "checkpoint-1-task1", "topic": "/checkpoint-1/", "kind": "quiz", "title": "Зайди на сервер 🖥️" },
+  { "id": "checkpoint-1-task2", "topic": "/checkpoint-1/", "kind": "quiz", "title": "Противоположности 🕹️" },
+  { "id": "checkpoint-1-task3", "topic": "/checkpoint-1/", "kind": "quiz", "title": "Собери робота 🤖" },
+  { "id": "state-task1", "topic": "/state/", "kind": "cards", "title": "Состояния 🫠" },
+  { "id": "state-task2", "topic": "/state/", "kind": "quiz", "title": "To be Racer 🏎" },
+  { "id": "state-task3", "topic": "/state/", "kind": "quiz", "title": "Вращай кубик 🎲" }
+]

@@ -1,5 +1,6 @@
 // Importing the asset lets Vite hash and bundle it (self-contained output).
 import logoUrl from "../logo.svg";
+import { initAuthSlot } from "./auth-slot.js";
 
 // The back button returns to the page the user actually came from, when that
 // was another page of this site: a lesson opened from the checkpoint goes back
@@ -49,7 +50,13 @@ export function Header({ backHref } = {}) {
           <img src="${logoUrl}" alt="IT Govorit logo " class="h-8 w-auto" />
         </a>
       </div>
-      <div class="navbar-end"></div>
+      <div class="navbar-end">
+        <div id="auth-slot" class="min-h-8"></div>
+      </div>
     </header>
   `;
 }
+
+// Pages put the header into the DOM right after calling Header(); the slot is
+// filled once that has happened.
+setTimeout(initAuthSlot, 0);

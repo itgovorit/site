@@ -1,10 +1,14 @@
 import "../src/style.css";
 import { Header } from "../src/components/header.js";
+import { track } from "../src/lib/track.js";
 
 import data from "../src/data/adjectives/task2.json";
 
 // The design review the complaints come from, behind the exercise.
 import bgUrl from "../src/img/adjectives/task2/background.jpeg";
+
+// Progress id of this task (src/data/tasks.json).
+const TASK = "adjectives-task2";
 
 // A clip per sentence, named by the data. Only URL strings are imported here;
 // the bytes load when the user presses play.
@@ -326,6 +330,10 @@ function allAnswered() {
   return document.querySelectorAll(".task-mark.border-success").length === DECK.length;
 }
 
+// Wrong checks over the run, and the sentences that had at least one.
+let mistakes = 0;
+const missed = new Set();
+
 function check(card) {
   const reel = card.querySelector(".reel");
   const correct = selected(card) === card.dataset.answer;
@@ -333,6 +341,8 @@ function check(card) {
   reel.classList.remove("border-base-300", "border-error", "border-success");
 
   if (!correct) {
+    mistakes += 1;
+    missed.add(card.dataset.index);
     // Marked wrong, but the reel stays live for another go.
     reel.classList.add("border-error");
     return;
@@ -353,6 +363,7 @@ function check(card) {
 
   if (allAnswered()) {
     document.querySelector("#finale").classList.remove("invisible");
+    track.complete(TASK, { score: DECK.length - missed.size, max: DECK.length, mistakes });
   }
 }
 
@@ -424,4 +435,5 @@ function setup() {
 }
 
 document.querySelector("#app").innerHTML = App();
+track.start(TASK);
 setup();

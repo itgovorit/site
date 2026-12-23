@@ -1,5 +1,6 @@
 import "../src/style.css";
 import { Header } from "../src/components/header.js";
+import { track } from "../src/lib/track.js";
 import { getInsertBeforeElement } from "../src/components/chip-drag.js";
 
 // Five requests, each split into chunks that have to be put back in order.
@@ -7,6 +8,9 @@ import task from "../src/data/instructions/task3.json";
 
 // The call the requests belong to, behind the exercise.
 import bgUrl from "../src/img/instructions/task3/background.jpeg";
+
+// Progress id of this task (src/data/tasks.json).
+const TASK = "instructions-task3";
 
 const SENTENCES = task.sentences;
 
@@ -232,7 +236,15 @@ function resetRow(row) {
 // Grades all five rows at once: a chunk is green when it sits at the index it
 // holds in the source data. No sentence repeats a chunk, so position is exact.
 // A sentence that is right all the way through also reveals its translation.
+//
+// Progress: a check with any sentence still wrong is one mistake; the task is
+// done the first time all five are right at once.
+let mistakes = 0;
+const missed = new Set(); // sentences wrong at some check
+let reported = false;
+
 function checkAll() {
+  let wrong = 0;
   document.querySelectorAll(".sentence").forEach((sentence) => {
     const correct = SENTENCES[Number(sentence.dataset.index)].chunks;
     const chips = [...sentence.querySelectorAll(".chip")];
@@ -247,7 +259,17 @@ function checkAll() {
     sentence
       .querySelector(".translation")
       .classList.toggle("invisible", !allInPlace);
+    if (!allInPlace) {
+      wrong += 1;
+      missed.add(sentence.dataset.index);
+    }
   });
+
+  if (wrong) mistakes += 1;
+  else if (!reported) {
+    reported = true;
+    track.complete(TASK, { score: SENTENCES.length - missed.size, max: SENTENCES.length, mistakes });
+  }
 }
 
 // --- On-demand audio playback (one clip at a time) -------------------------
@@ -287,4 +309,5 @@ function setup() {
 }
 
 document.querySelector("#app").innerHTML = App();
+track.start(TASK);
 setup();

@@ -1,6 +1,10 @@
 import "../src/style.css";
 import { Header } from "../src/components/header.js";
+import { track } from "../src/lib/track.js";
 import states from "../src/data/state/task1.json";
+
+// Progress id of this task (src/data/tasks.json).
+const TASK = "state-task3";
 
 // State illustrations from task 1, keyed by file name (e.g. "swamped.png").
 const imageModules = import.meta.glob("../src/img/state/task1/*.png", {
@@ -54,6 +58,9 @@ const ROUNDS = 8;
 let round = 0; // the round on the blocks now, 1-based; 0 before the first
 let solved = 0; // rounds answered right so far
 let deck = [];
+// Wrong checks in this run, and whether its finish has been reported.
+let mistakes = 0;
+let reported = false;
 
 // States whose pictures look too much alike to tell apart. When the answer
 // is one of a group, the others in it are kept off the drum, so the picture
@@ -423,6 +430,12 @@ function check() {
   if (right) {
     solved = Math.max(solved, round);
     renderProgress();
+  } else {
+    mistakes += 1;
+  }
+  if (right && last && !reported) {
+    reported = true;
+    track.complete(TASK, { score: solved, max: ROUNDS, mistakes });
   }
   // After a right answer, "Next" opens and becomes the main button; after the
   // last one it starts a new run.
@@ -613,6 +626,8 @@ async function deal() {
   if (round === 0 || round === ROUNDS) {
     round = 0;
     solved = 0;
+    mistakes = 0;
+    reported = false;
     deck = shuffle(states);
   }
   round += 1;
@@ -649,6 +664,7 @@ async function deal() {
 // --- Wiring -----------------------------------------------------------------
 
 document.querySelector("#app").innerHTML = App();
+track.start(TASK);
 cubes.forEach((_, i) => render(i, { animate: false }));
 
 const root = document.querySelector("#app");

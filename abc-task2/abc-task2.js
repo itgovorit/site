@@ -1,8 +1,12 @@
 import "../src/style.css";
 import { Header } from "../src/components/header.js";
+import { track } from "../src/lib/track.js";
 
 // Task definitions (audio + multiple-choice answers).
 import tasks from "../src/data/abc/task.json";
+
+// Progress id of this task (src/data/tasks.json).
+const TASK = "abc-task2";
 
 // Resolve task audio URLs. Only URL strings are imported here — the .mp3 bytes
 // are fetched on demand when the user presses play (see playAudio).
@@ -193,7 +197,25 @@ function showFeedback(taskEl, message, correct) {
   feedback.classList.toggle("text-error", !correct);
 }
 
+// --- Progress: the page counts as done once every task is solved ---
+let mistakes = 0;
+const missed = new Set(); // tasks with at least one wrong answer
+const solved = new Set();
+
+function markWrong(taskEl) {
+  mistakes += 1;
+  missed.add(taskEl.dataset.index);
+}
+
+function markSolved(taskEl) {
+  solved.add(taskEl.dataset.index);
+  if (solved.size === tasks.length) {
+    track.complete(TASK, { score: tasks.length - missed.size, max: tasks.length, mistakes });
+  }
+}
+
 function revealComplete(taskEl, task) {
+  markSolved(taskEl);
   const onComplete = taskEl.querySelector(".on-complete");
   if (onComplete && task.onComplete) {
     onComplete.textContent = task.onComplete;
@@ -225,6 +247,7 @@ function handleOptionClick(button) {
     button.classList.remove("btn-outline");
     button.classList.add("btn-error");
     button.disabled = true;
+    markWrong(taskEl);
     showFeedback(taskEl, "❌ OOPS. Wrong!", false);
   }
 }
@@ -252,6 +275,7 @@ function handleSubmit(taskEl) {
   } else {
     input.classList.add("input-error");
     input.classList.remove("input-success");
+    markWrong(taskEl);
     showFeedback(taskEl, "❌ OOPS. Wrong!", false);
   }
 }
@@ -287,4 +311,5 @@ function setupInteractions() {
 }
 
 document.querySelector("#app").innerHTML = App();
+track.start(TASK);
 setupInteractions();

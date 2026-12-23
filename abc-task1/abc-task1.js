@@ -1,8 +1,13 @@
 import "../src/style.css";
 import { Header } from "../src/components/header.js";
+import { track } from "../src/lib/track.js";
+import { cardsSeen } from "../src/lib/seen-cards.js";
 
 // Abbreviation data for the carousel cards.
 import items from "../src/data/abc/abbr.json";
+
+// Progress id of this task (src/data/tasks.json).
+const TASK = "abc-task1";
 
 // Eagerly resolve every task image to its hashed build URL. Importing the glob
 // only pulls in URL strings (not the image bytes), so this is cheap. The actual
@@ -236,6 +241,20 @@ function setupCarouselNav() {
 
   prev.addEventListener("click", () => goTo(currentIndex() - 1));
   next.addEventListener("click", () => goTo(currentIndex() + 1));
+
+  // Progress: note the centred card whenever scrolling settles, whether it
+  // came from the arrows or a swipe.
+  const markSeen = cardsSeen(TASK, count);
+  let pending = 0;
+  carousel.addEventListener(
+    "scroll",
+    () => {
+      cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(() => markSeen(currentIndex()));
+    },
+    { passive: true },
+  );
+  markSeen(currentIndex());
 }
 
 // Only one sound plays at a time; starting a new one stops the previous.
@@ -307,6 +326,7 @@ function setupAudio() {
 }
 
 document.querySelector("#app").innerHTML = App();
+track.start(TASK);
 setupLazyImages();
 setupCarouselNav();
 setupAudio();

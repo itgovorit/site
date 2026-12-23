@@ -1,7 +1,11 @@
 import "../src/style.css";
 import { Header } from "../src/components/header.js";
+import { track } from "../src/lib/track.js";
 import data from "../src/data/checkpoint-1/task3.json";
 import bgUrl from "../src/img/checkpoint-1/task3/background.jpeg";
+
+// Progress id of this task (src/data/tasks.json).
+const TASK = "checkpoint-1-task3";
 
 // One spoken clip per step, named in the data ("head.mp3", …). Only URL strings
 // are imported here; the bytes load when Play is pressed.
@@ -423,6 +427,10 @@ const sfx = {
 // How long a wrong pick stays red before the sentence starts over.
 const WRONG_MS = 700;
 
+// Wrong picks over the run, and the steps that had at least one.
+let mistakes = 0;
+const missed = new Set();
+
 function choose(index) {
   if (phase !== "input" || locked) return;
   const pill = pills[index];
@@ -430,6 +438,8 @@ function choose(index) {
 
   if (pill.order !== picked) {
     // Wrong word, or the extra one: flash it red, then clear every pill.
+    mistakes += 1;
+    missed.add(step);
     locked = true;
     sfx.wrong();
     const el = $(`.word-pill[data-pill="${index}"]`);
@@ -463,7 +473,10 @@ function choose(index) {
     animate(s.part, () => {
       step += 1;
       phase = step >= STEPS.length ? "done" : "input";
-      if (phase === "done") sfx.win();
+      if (phase === "done") {
+        sfx.win();
+        track.complete(TASK, { score: STEPS.length - missed.size, max: STEPS.length, mistakes });
+      }
       shown = look(step);
       if (phase === "input") preparePills();
       setFeedback(phase === "done" ? "Робот готов!" : "", C.magenta);
@@ -473,6 +486,7 @@ function choose(index) {
 }
 
 document.querySelector("#app").innerHTML = App();
+track.start(TASK);
 preparePills();
 render();
 

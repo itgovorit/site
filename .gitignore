@@ -2,3 +2,6 @@ node_modules
 dist
 *.local
 .DS_Store
+# Local D1 database and wrangler state
+.wrangler/
+.dev.vars

@@ -1,5 +1,6 @@
 import "../src/style.css";
 import { Header } from "../src/components/header.js";
+import { track } from "../src/lib/track.js";
 
 // Full symbol list, split into difficulty levels.
 import symbols from "../src/data/symbols/symbol-list.json";
@@ -8,6 +9,9 @@ import symbols from "../src/data/symbols/symbol-list.json";
 import easyBg from "../src/img/symbols/easy.jpg";
 import mediumBg from "../src/img/symbols/medium.jpg";
 import hardBg from "../src/img/symbols/hard.jpg";
+
+// Progress id of this task (src/data/tasks.json).
+const TASK = "symbols-task1";
 
 // Each level shows its own symbols, plus one "decoy" word borrowed from another
 // group. The decoy's symbol never appears in the symbol reel, so it can never be
@@ -223,6 +227,19 @@ function rollResult(levelEl, index) {
   reel.scrollTo({ top: index * reel.clientHeight, behavior: "smooth" });
 }
 
+// Wrong checks over all levels, and the symbols ("level:index") that had one.
+// The task counts as done once every level is finished, in any order.
+let mistakes = 0;
+const missed = new Set();
+const SYMBOL_COUNT = LEVELS.reduce((sum, level) => sum + level.items.length, 0);
+const finishedLevels = new Set();
+
+function levelFinished(levelEl) {
+  finishedLevels.add(levelEl.dataset.level);
+  if (finishedLevels.size !== LEVELS.length) return;
+  track.complete(TASK, { score: SYMBOL_COUNT - missed.size, max: SYMBOL_COUNT, mistakes });
+}
+
 function check(levelEl) {
   const symbolReel = levelEl.querySelector(".symbol-reel");
   const wordReel = levelEl.querySelector(".word-reel");
@@ -235,6 +252,8 @@ function check(levelEl) {
   const matched = !!wordItem && wordItem.dataset.owner === targetSymbol;
 
   if (!matched) {
+    mistakes += 1;
+    missed.add(`${levelEl.dataset.level}:${index}`);
     setReels(levelEl, false);
     rollResult(levelEl, 1);
     return;
@@ -297,6 +316,7 @@ function next(levelEl) {
     feedback.textContent = "🎉 Уровень пройден!";
     feedback.classList.add("text-success");
     action.disabled = true;
+    levelFinished(levelEl);
 
     // Swap Check out for "Next Level" rather than leaving a dead button next to
     // it. On the last level there is none, so the disabled Check stays put.
@@ -405,4 +425,5 @@ function setup() {
 }
 
 document.querySelector("#app").innerHTML = App();
+track.start(TASK);
 setup();

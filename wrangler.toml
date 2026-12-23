@@ -1,0 +1,33 @@
+# Cloudflare config for the site. The site is a Worker ("site") with static
+# assets: Vite builds the pages into dist/, Cloudflare serves them as files,
+# and only /api/* requests run the Worker script (worker/index.js), which
+# talks to the D1 database.
+#
+# Workers Builds (the GitHub integration) runs `npm run build` and then
+# `npx wrangler deploy`, which reads this file. Anything set here wins over
+# the dashboard, so bindings live here and nowhere else.
+
+name = "site"
+main = "worker/index.js"
+# The newest date the local runtime supports (wrangler 4.86 is the latest
+# that runs on Node 20). Keeps local dev and production on the same runtime
+# behaviour; the API uses nothing newer.
+compatibility_date = "2026-05-03"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+# Static files are served without waking the Worker; only the API runs it.
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "igi2"
+database_id = "47a292e2-bc79-446d-bf01-0ba72cb8d68b"
+migrations_dir = "migrations"
+
+# Logs were switched on in the dashboard; keep them on, or the next deploy
+# would turn them off.
+[observability]
+enabled = true
+head_sampling_rate = 1

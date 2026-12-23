@@ -1,5 +1,6 @@
 import "../src/style.css";
 import { Header } from "../src/components/header.js";
+import { track } from "../src/lib/track.js";
 
 // Verb-picking questions: a target phrase plus four candidate verbs.
 import task from "../src/data/instructions/task2.json";
@@ -7,6 +8,9 @@ import task from "../src/data/instructions/task2.json";
 // Vault room behind the dials, and the payoff once every phrase is solved.
 import bgUrl from "../src/img/instructions/task2/background.jpeg";
 import finalUrl from "../src/img/instructions/task2/final.jpeg";
+
+// Progress id of this task (src/data/tasks.json).
+const TASK = "instructions-task2";
 
 // A clip per full phrase, named by each question in task2.json. Only URL strings
 // are imported here; the bytes load when the user presses play.
@@ -298,6 +302,10 @@ function showMessage(card, active) {
   reveal.classList.remove("invisible");
 }
 
+// Wrong checks over the run, and the questions that had at least one.
+let mistakes = 0;
+const missed = new Set();
+
 function check(card) {
   const question = DECK[Number(card.dataset.index)];
   const dial = card.querySelector(".dial");
@@ -305,6 +313,8 @@ function check(card) {
   const chosen = question.options[index];
 
   if (!chosen.is_correct) {
+    mistakes += 1;
+    missed.add(card.dataset.index);
     // Mark the pill red and explain why this verb does not fit.
     card
       .querySelector(`.dial-opt[data-opt="${index}"]`)
@@ -324,7 +334,10 @@ function check(card) {
   const next = card.querySelector(".next");
   if (next) next.disabled = false;
 
-  if (allAnswered()) showFinale();
+  if (allAnswered()) {
+    track.complete(TASK, { score: DECK.length - missed.size, max: DECK.length, mistakes });
+    showFinale();
+  }
 }
 
 // --- On-demand audio playback (one clip at a time) ---
@@ -418,4 +431,5 @@ function setup() {
 }
 
 document.querySelector("#app").innerHTML = App();
+track.start(TASK);
 setup();

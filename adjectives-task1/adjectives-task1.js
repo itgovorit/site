@@ -1,8 +1,12 @@
 import "../src/style.css";
 import { Header } from "../src/components/header.js";
+import { track } from "../src/lib/track.js";
 
 import data from "../src/data/adjectives/task1.json";
 import { Board as drawBoard, animateBars, checkPairs } from "../src/components/adjective-board.js";
+
+// Progress id of this task (src/data/tasks.json).
+const TASK = "adjectives-task1";
 
 // A clip per pair, named by the data. Only URL strings are imported here; the
 // bytes load when the user presses play.
@@ -402,10 +406,16 @@ function allAnswered() {
   return document.querySelectorAll(".task-mark.border-success").length === DECK.length;
 }
 
+// Wrong picks over the run, and the questions that had at least one.
+let mistakes = 0;
+const missed = new Set();
+
 function grade(card, button) {
   const correct = button.dataset.id === card.dataset.answer;
 
   if (!correct) {
+    mistakes += 1;
+    missed.add(card.dataset.index);
     // Wrong pick turns red and is spent; the others stay live for another go.
     button.classList.remove("btn-outline", "btn-secondary");
     button.classList.add("btn-error");
@@ -429,6 +439,7 @@ function grade(card, button) {
 
   if (allAnswered()) {
     document.querySelector("#finale").classList.remove("invisible");
+    track.complete(TASK, { score: DECK.length - missed.size, max: DECK.length, mistakes });
   }
 }
 
@@ -474,4 +485,5 @@ function setup() {
 }
 
 document.querySelector("#app").innerHTML = App();
+track.start(TASK);
 setup();

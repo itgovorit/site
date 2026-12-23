@@ -1,8 +1,12 @@
 import "../src/style.css";
 import { Header } from "../src/components/header.js";
+import { track } from "../src/lib/track.js";
 import data from "../src/data/state/task2.json";
 import carUrl from "../src/img/state/task-2/car.png";
 import carFrontUrl from "../src/img/state/task-2/car-front.png";
+
+// Progress id of this task (src/data/tasks.json).
+const TASK = "state-task2";
 
 // --- Tuning -----------------------------------------------------------------
 
@@ -396,6 +400,7 @@ function showOverlay(html) {
 
 function crash(sentence) {
   crashes += 1;
+  track.fail(TASK);
   sfx.crash();
   state = "over";
   cancelAnimationFrame(frame);
@@ -425,6 +430,8 @@ function crash(sentence) {
 function win() {
   state = "over";
   cancelAnimationFrame(frame);
+  // Crashes are counted over the whole set, CONTINUEs included.
+  track.complete(TASK, { score: completed.size, max: SENTENCES.length, mistakes: crashes });
   showOverlay(`
     <p class="retro-title text-2xl">FINISH</p>
     <p class="text-sm opacity-80">Все предложения пройдены</p>
@@ -438,6 +445,7 @@ function win() {
 
 document.querySelector("#app").innerHTML = App();
 draw();
+track.start(TASK);
 
 document.querySelector("#app").addEventListener("click", (event) => {
   if (event.target.closest("#start")) {

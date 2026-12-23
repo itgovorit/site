@@ -1,7 +1,11 @@
 import "../src/style.css";
 import { Header } from "../src/components/header.js";
+import { track } from "../src/lib/track.js";
 
 import data from "../src/data/adjectives/task3.json";
+
+// Progress id of this task (src/data/tasks.json).
+const TASK = "adjectives-task3";
 
 function escapeHtml(value) {
   return String(value)
@@ -370,6 +374,10 @@ function verdict(input) {
   return "wrong";
 }
 
+// Checks that were not all right, and the sentences that had one.
+let mistakes = 0;
+const missed = new Set();
+
 function check(card) {
   const inputs = [...card.querySelectorAll(".gap")];
   let allRight = true;
@@ -382,7 +390,11 @@ function check(card) {
     if (result !== "right") allRight = false;
   }
 
-  if (!allRight) return;
+  if (!allRight) {
+    mistakes += 1;
+    missed.add(card.dataset.index);
+    return;
+  }
 
   card.dataset.done = "true";
   for (const input of inputs) input.readOnly = true;
@@ -395,6 +407,7 @@ function check(card) {
 
   if (allAnswered()) {
     document.querySelector("#finale").classList.remove("invisible");
+    track.complete(TASK, { score: DECK.length - missed.size, max: DECK.length, mistakes });
   }
 }
 
@@ -447,4 +460,5 @@ function setup() {
 }
 
 document.querySelector("#app").innerHTML = App();
+track.start(TASK);
 setup();

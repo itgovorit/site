@@ -1,9 +1,13 @@
 import "../src/style.css";
 import { Header } from "../src/components/header.js";
+import { track } from "../src/lib/track.js";
 
 // { preposition, pattern } entries describing where the "$" (target) sits
 // relative to the lamas. "default" is a non-question entry and is skipped.
 import lamaData from "../src/data/symbols/taskLama.json";
+
+// Progress id of this task (src/data/tasks.json).
+const TASK = "symbols-task-lama";
 
 // Lama pictures. Only URL strings are imported; Vite fingerprints them.
 const imgModules = import.meta.glob("../src/img/symbols/lama/*.png", {
@@ -245,6 +249,8 @@ function next() {
 function renderResult() {
   const stage = document.querySelector("#stage");
   const perfect = score === order.length;
+  // A timeout counts as a wrong answer.
+  track.complete(TASK, { score, max: order.length, mistakes: order.length - score });
   stage.innerHTML = `
     <img src="${perfect ? lamaImg.happy : lamaImg.default}" alt="" class="h-32 w-32 object-contain" />
     <h2 class="text-2xl font-bold">Done!</h2>
@@ -257,6 +263,7 @@ function renderResult() {
 }
 
 document.querySelector("#app").innerHTML = App();
+track.start(TASK);
 
 document.querySelector("#stage").addEventListener("click", (event) => {
   const option = event.target.closest(".option");

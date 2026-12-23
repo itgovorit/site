@@ -1,5 +1,6 @@
 import "../src/style.css";
 import { Header } from "../src/components/header.js";
+import { track } from "../src/lib/track.js";
 import { getInsertBeforeElement } from "../src/components/chip-drag.js";
 
 // Drag-and-drop task definitions.
@@ -7,6 +8,9 @@ import tasks from "../src/data/symbols/task3.json";
 
 // Full-bleed background for the play area.
 import bgUrl from "../src/img/symbols/task3.jpg";
+
+// Progress id of this task (src/data/tasks.json).
+const TASK = "symbols-task3";
 
 // Explanation clips, keyed by file name (e.g. "01.mp3") so each task names its
 // own clip in task3.json — no reliance on file order. Only URL strings are
@@ -315,6 +319,24 @@ function setupClicks() {
   });
 }
 
+// Progress: done once every task has been solved (a reset does not undo it).
+let mistakes = 0;
+const missed = new Set(); // tasks with at least one wrong check
+const solved = new Set();
+
+function recordCheck(index, isCorrect) {
+  if (!isCorrect) {
+    mistakes += 1;
+    missed.add(index);
+    return;
+  }
+  if (solved.has(index)) return;
+  solved.add(index);
+  if (solved.size === deck.length) {
+    track.complete(TASK, { score: deck.length - missed.size, max: deck.length, mistakes });
+  }
+}
+
 function checkTask(taskEl) {
   const task = deck[Number(taskEl.dataset.index)];
   if (!task) return;
@@ -332,6 +354,7 @@ function checkTask(taskEl) {
   // Color the answer container's border instead of showing text feedback.
   answer.classList.remove("border-base-300", "border-success", "border-error");
   answer.classList.add(isCorrect ? "border-success" : "border-error");
+  recordCheck(taskEl.dataset.index, isCorrect);
 
   if (isCorrect) {
     taskEl.dataset.locked = "true";
@@ -371,5 +394,6 @@ function resetTask(taskEl) {
 }
 
 document.querySelector("#app").innerHTML = App();
+track.start(TASK);
 setupDragAndDrop();
 setupClicks();

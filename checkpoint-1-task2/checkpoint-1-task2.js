@@ -1,7 +1,11 @@
 import "../src/style.css";
 import { Header } from "../src/components/header.js";
+import { track } from "../src/lib/track.js";
 
 import data from "../src/data/checkpoint-1/task2.json";
+
+// Progress id of this task (src/data/tasks.json).
+const TASK = "checkpoint-1-task2";
 
 // --- Tuning -----------------------------------------------------------------
 
@@ -336,6 +340,8 @@ function start() {
 
 function win() {
   sfx.win();
+  // One wrong word ends a run, so a win is always without mistakes.
+  track.complete(TASK, { score, max: PAIRS.length, mistakes: 0 });
   state = "over";
   cancelAnimationFrame(frame);
   draw(performance.now());
@@ -353,6 +359,7 @@ function win() {
 // ball was standing on when the time ran out.
 function gameOver(reason) {
   sfx.over();
+  track.fail(TASK);
   state = "over";
   cancelAnimationFrame(frame);
   draw(performance.now());
@@ -374,6 +381,7 @@ function gameOver(reason) {
 // --- Wiring -----------------------------------------------------------------
 
 document.querySelector("#app").innerHTML = App();
+track.start(TASK);
 
 document.querySelector("#app").addEventListener("click", (event) => {
   if (event.target.closest("#start")) {

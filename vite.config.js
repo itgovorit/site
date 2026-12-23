@@ -5,6 +5,14 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   // Project root is the repo root; index.html lives here.
   plugins: [tailwindcss()],
+  // In dev, /api goes to the Worker running under `npm run dev:api`
+  // (wrangler dev, port 8787, local D1). The Host header is kept, so the
+  // Worker sees the same origin as the browser and the Origin check passes.
+  server: {
+    proxy: {
+      "/api": { target: "http://localhost:8787", changeOrigin: false },
+    },
+  },
   build: {
     // Emit a clean, self-contained bundle. Vite tree-shakes JS and
     // fingerprints assets referenced through import statements.
@@ -48,6 +56,8 @@ export default defineConfig({
         "checkpoint-1-task1": resolve(__dirname, "checkpoint-1-task1/index.html"),
         "checkpoint-1-task2": resolve(__dirname, "checkpoint-1-task2/index.html"),
         "checkpoint-1-task3": resolve(__dirname, "checkpoint-1-task3/index.html"),
+        login: resolve(__dirname, "login/index.html"),
+        profile: resolve(__dirname, "profile/index.html"),
       },
     },
   },

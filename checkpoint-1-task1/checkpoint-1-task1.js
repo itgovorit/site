@@ -1,8 +1,12 @@
 import "../src/style.css";
 import { Header } from "../src/components/header.js";
+import { track } from "../src/lib/track.js";
 
 import data from "../src/data/checkpoint-1/task1.json";
 import bgUrl from "../src/img/checkpoint-1/task1/background.jpeg";
+
+// Progress id of this task (src/data/tasks.json).
+const TASK = "checkpoint-1-task1";
 
 // One clip per step, named in the data. The folder may not exist yet: the glob
 // then comes back empty and the play button simply is not shown.
@@ -118,6 +122,9 @@ let typed = []; // tokens picked so far (option steps)
 let options = []; // shuffled options for the token being asked for
 let phase = "typing"; // typing | ready | error | done
 const history = []; // finished terminal lines, as HTML
+// Wrong entries over the run, and the steps that had at least one.
+let mistakes = 0;
+const missed = new Set();
 
 const current = () => STEPS[step];
 const isTypedStep = () => !current().symbols;
@@ -284,6 +291,10 @@ function enter() {
 
   history.push(PROMPTS[step] + escapeHtml(entry));
   const ok = entry === (isTypedStep() ? tidy(s.phrase) : s.phrase);
+  if (!ok) {
+    mistakes += 1;
+    missed.add(step);
+  }
 
   if (step === 0) {
     if (!ok) {
@@ -313,6 +324,7 @@ function enter() {
   history.push(dim("Running…"), green("Done."));
   phase = "done";
   render();
+  track.complete(TASK, { score: STEPS.length - missed.size, max: STEPS.length, mistakes });
 }
 
 function retry() {
@@ -337,6 +349,7 @@ function playStep() {
 }
 
 document.querySelector("#app").innerHTML = App();
+track.start(TASK);
 
 document.querySelector("#app").addEventListener("click", (event) => {
   const option = event.target.closest(".option");

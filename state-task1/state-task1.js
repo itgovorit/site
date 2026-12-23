@@ -1,7 +1,12 @@
 import "../src/style.css";
 import { Header } from "../src/components/header.js";
+import { track } from "../src/lib/track.js";
+import { cardsSeen } from "../src/lib/seen-cards.js";
 
 import items from "../src/data/state/task1.json";
+
+// Progress id of this task (src/data/tasks.json).
+const TASK = "state-task1";
 
 // Card illustrations, keyed by file name (e.g. "stuck.png").
 const imageModules = import.meta.glob("../src/img/state/task1/*.png", {
@@ -142,6 +147,8 @@ function App() {
 
 // --- Fade stage: exactly one slide carries .is-active, the rest are faded out ---
 let index = 0;
+// Progress: done once every card has been shown.
+let markSeen = null;
 
 // Sides a background can be revealed from (CSS linear-gradient directions).
 const WIPE_DIRECTIONS = ["to right", "to left", "to bottom", "to top"];
@@ -167,6 +174,8 @@ function show(next) {
   slides[index].classList.add("is-active");
 
   document.querySelector("#counter").textContent = `${index + 1} / ${count}`;
+  markSeen ??= cardsSeen(TASK, count);
+  markSeen(index);
 }
 
 // --- On-demand audio playback (one clip at a time) ---
@@ -219,4 +228,5 @@ function setup() {
 }
 
 document.querySelector("#app").innerHTML = App();
+track.start(TASK);
 setup();

@@ -1,5 +1,6 @@
 import "../src/style.css";
 import { Header } from "../src/components/header.js";
+import { track } from "../src/lib/track.js";
 
 import pairs from "../src/data/numbers-sounds/minimal-pairs.json";
 
@@ -9,6 +10,9 @@ import purpleUrl from "../src/img/numbers-sounds/purple.png";
 import yellowUrl from "../src/img/numbers-sounds/yellow.png";
 import greenUrl from "../src/img/numbers-sounds/green-sm.png";
 import rubyUrl from "../src/img/numbers-sounds/ruby-sm.png";
+
+// Progress id of this task (src/data/tasks.json).
+const TASK = "numbers-sounds-task2";
 
 // This task drills the /v/ vs /f/ contrast (final voicing).
 const group = pairs.find((g) => g.group === "V vs F");
@@ -132,6 +136,12 @@ let current = null; // current word object
 let answered = false;
 let currentAudio = null;
 const solved = new Set(); // indices of words answered correctly
+// Wrong answers in this run; a word answered wrongly comes back later.
+let mistakes = 0;
+
+// Words answered wrongly at least once; the score counts the others.
+const missed = new Set();
+const firstTryMisses = () => missed.size;
 
 function updateDots() {
   const dots = document.querySelectorAll(".dot");
@@ -156,6 +166,7 @@ function pickNext() {
   const feedback = document.querySelector("#feedback");
 
   if (remaining.length === 0) {
+    track.complete(TASK, { score: group.words.length - firstTryMisses(), max: group.words.length, mistakes });
     current = null;
     feedback.innerHTML = '<span class="font-bold text-success">🎉 Все слова угаданы верно!</span>';
     document.querySelector("#play").classList.add("btn-disabled");
@@ -248,6 +259,8 @@ function answer(button) {
     updateDots();
     feedback.innerHTML = `<span class="font-bold text-success">✅ Correct!</span> «${current.word}» ${current.sound}`;
   } else {
+    mistakes += 1;
+    missed.add(current.index);
     feedback.innerHTML = `<span class="font-bold text-error">❌ Wrong!</span> «${current.word}» — звук ${current.sound}. Вернём позже.`;
   }
 
@@ -261,6 +274,8 @@ function answer(button) {
 // Restart the whole game.
 function restart() {
   solved.clear();
+  missed.clear();
+  mistakes = 0;
   updateDots();
   document.querySelector("#play").classList.remove("btn-disabled");
   document.querySelector("#next").dataset.mode = "next";
@@ -295,4 +310,5 @@ function setup() {
 }
 
 document.querySelector("#app").innerHTML = App();
+track.start(TASK);
 setup();

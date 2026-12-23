@@ -1,10 +1,15 @@
 import "../src/style.css";
 import { Header } from "../src/components/header.js";
+import { track } from "../src/lib/track.js";
+import { cardsSeen } from "../src/lib/seen-cards.js";
 
 import items from "../src/data/instructions/task1.json";
 
 // Section backdrop, tiled horizontally.
 import bgUrl from "../src/img/instructions/task1/background.jpeg";
+
+// Progress id of this task (src/data/tasks.json).
+const TASK = "instructions-task1";
 
 // Card illustrations, keyed by file name (e.g. "open.png").
 const imageModules = import.meta.glob("../src/img/instructions/task1/*.png", {
@@ -140,6 +145,8 @@ function App() {
 
 // --- Carousel: the visible card is tracked in JS, never derived from scrollLeft ---
 let index = 0;
+// Progress: done once every card has been shown.
+let markSeen = null;
 
 function show(next, behavior = "smooth") {
   const reel = document.querySelector("#reel");
@@ -159,6 +166,8 @@ function show(next, behavior = "smooth") {
   reel.scrollTo({ left, behavior: wrapped ? "instant" : behavior });
 
   document.querySelector("#counter").textContent = `${index + 1} / ${count}`;
+  markSeen ??= cardsSeen(TASK, count);
+  markSeen(index);
   document.querySelectorAll(".nav").forEach((btn) => {
     // Next always has somewhere to go now; Back still stops at the first card.
     btn.disabled = Number(btn.dataset.dir) < 0 && index === 0;
@@ -241,4 +250,5 @@ function setup() {
 }
 
 document.querySelector("#app").innerHTML = App();
+track.start(TASK);
 setup();
